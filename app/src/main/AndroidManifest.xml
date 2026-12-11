@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Play-Policy compliant limited package visibility (no QUERY_ALL_PACKAGES) -->
+    <queries>
+        <!-- Root & Superuser managers -->
+        <package android:name="com.topjohnwu.magisk" />
+        <package android:name="eu.chainfire.supersu" />
+        <package android:name="com.koushikdutta.superuser" />
+        <package android:name="com.noshufou.android.su" />
+        <package android:name="com.thirdparty.superuser" />
+        <package android:name="com.kingroot.kinguser" />
+        <!-- Virtual Spaces & Dual Space cloners -->
+        <package android:name="com.lbe.parallel.intl" />
+        <package android:name="com.lbe.parallel.intl.arm64" />
+        <package android:name="com.ludashi.dualspace" />
+        <package android:name="com.excelliance.dualaid" />
+        <package android:name="com.polestar.super.clone" />
+        <package android:name="io.va.exposed" />
+        <!-- Common Android Emulator launchers -->
+        <package android:name="com.bluestacks.appmart" />
+        <package android:name="com.bluestacks.settings" />
+        <package android:name="com.bignox.appcenter" />
+        <package android:name="com.ldmnq.launcher3" />
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MyApplication">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.MyApplication">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

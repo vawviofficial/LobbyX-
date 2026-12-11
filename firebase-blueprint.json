@@ -1,0 +1,388 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player profile, game identifiers, WhatsApp opt-in status, Fair Play ban status, device binding, and split wallet balances.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "email": { "type": "string", "description": "Google account email (PII)." },
+        "ign": { "type": "string", "description": "In-Game Name for BGMI/Free Fire." },
+        "gameUid": { "type": "string", "description": "In-game numeric player UID." },
+        "whatsappNumber": { "type": "string", "description": "Registered WhatsApp phone number (PII)." },
+        "whatsappOptIn": { "type": "boolean", "description": "Whether player opted in to WhatsApp room alerts." },
+        "depositBalance": { "type": "integer", "description": "Deposit cash balance in INR." },
+        "winningBalance": { "type": "integer", "description": "Withdrawable winning cash balance in INR." },
+        "bonusBalance": { "type": "integer", "description": "Promotional bonus cash balance in INR." },
+        "matchesPlayed": { "type": "integer", "description": "Total tournaments joined." },
+        "matchesWon": { "type": "integer", "description": "Total 1st place finishes." },
+        "totalKills": { "type": "integer", "description": "Cumulative verified eliminations." },
+        "totalWinnings": { "type": "integer", "description": "Cumulative prize money won in INR." },
+        "isBanned": { "type": "boolean", "description": "Admin-enforced permanent Fair Play ban flag." },
+        "banReason": { "type": "string", "description": "Reason recorded by admin on permanent ban." },
+        "androidDeviceId": { "type": "string", "description": "Play-Policy compliant app-scoped ANDROID_ID for Triple-Lock anti-cheat." },
+        "lastUpiId": { "type": "string", "description": "Most recent UPI ID submitted on withdrawals for Triple-Lock enforcement." },
+        "uidVerificationStatus": { "type": "string", "enum": ["unverified", "pending", "verified", "rejected"], "description": "Admin-approved Game UID verification status for paid tournament entry." },
+        "verifiedGame": { "type": "string", "enum": ["", "BGMI", "FREE_FIRE"], "description": "Primary game submitted for UID verification." },
+        "verifiedLevel": { "type": "integer", "description": "Optional in-game account level verified by admin (e.g., 40+)." },
+        "verificationNote": { "type": "string", "description": "Optional admin verification or rejection reason." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "displayName", "email", "ign", "gameUid", "whatsappNumber",
+        "whatsappOptIn", "depositBalance", "winningBalance", "bonusBalance",
+        "matchesPlayed", "matchesWon", "totalKills", "totalWinnings", "createdAt", "updatedAt"
+      ]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable financial ledger record for deposits, entry fees, prizes, withdrawals, and refunds.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "type": { "type": "string", "enum": ["deposit", "entry_fee", "prize_credit", "withdrawal", "refund"] },
+        "amount": { "type": "integer", "description": "Transaction amount in INR." },
+        "balanceBucket": { "type": "string", "enum": ["deposit", "winning", "bonus", "mixed"] },
+        "status": { "type": "string", "enum": ["success", "pending", "failed", "refunded"] },
+        "referenceId": { "type": "string", "description": "Unique human-readable transaction or UPI reference ID." },
+        "description": { "type": "string", "description": "Ledger summary label." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "type", "amount", "balanceBucket", "status", "referenceId", "description", "createdAt"]
+    },
+    "JoinedMatchRecord": {
+      "title": "JoinedMatchRecord",
+      "description": "User-scoped record of a tournament the player has joined for fast My Matches lookup.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "description": "Tournament document ID." },
+        "userId": { "type": "string", "description": "Player UID." },
+        "slotNumber": { "type": "integer", "description": "Assigned lobby slot number." },
+        "ign": { "type": "string", "description": "Registered In-Game Name." },
+        "gameUid": { "type": "string", "description": "Registered Game UID." },
+        "whatsappNumber": { "type": "string", "description": "Registered WhatsApp number." },
+        "whatsappOptIn": { "type": "boolean", "description": "WhatsApp alert opt-in flag." },
+        "entryFeePaid": { "type": "integer", "description": "Entry fee deducted in INR." },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["tournamentId", "userId", "slotNumber", "ign", "gameUid", "whatsappNumber", "whatsappOptIn", "entryFeePaid", "joinedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public PII-free competitive player standings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Player UID." },
+        "displayName": { "type": "string", "description": "Public player display name." },
+        "ign": { "type": "string", "description": "Public In-Game Name." },
+        "matchesPlayed": { "type": "integer", "description": "Total matches played." },
+        "matchesWon": { "type": "integer", "description": "Total matches won." },
+        "totalKills": { "type": "integer", "description": "Total eliminations." },
+        "totalWinnings": { "type": "integer", "description": "Total prize earnings in INR." },
+        "publicVisible": { "type": "boolean", "description": "Marks document eligible for leaderboard queries." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "ign", "matchesPlayed", "matchesWon", "totalKills", "totalWinnings", "publicVisible", "updatedAt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Esports tournament event metadata, prize structure, and slot occupancy.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Tournament title." },
+        "game": { "type": "string", "enum": ["BGMI", "FREE_FIRE"] },
+        "mode": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD", "CLASH_SQUAD"] },
+        "mapName": { "type": "string", "description": "Battleground map name." },
+        "bannerKey": { "type": "string", "description": "Drawable banner key." },
+        "startTimeMillis": { "type": "integer", "description": "Match start epoch timestamp in milliseconds." },
+        "entryFee": { "type": "integer", "description": "Entry fee in INR (0 for free)." },
+        "prizePool": { "type": "integer", "description": "Total prize pool in INR." },
+        "perKillReward": { "type": "integer", "description": "Reward per elimination in INR." },
+        "firstPrize": { "type": "integer", "description": "1st place prize in INR." },
+        "secondPrize": { "type": "integer", "description": "2nd place prize in INR." },
+        "thirdPrize": { "type": "integer", "description": "3rd place prize in INR." },
+        "maxSlots": { "type": "integer", "description": "Maximum lobby capacity." },
+        "joinedSlots": { "type": "integer", "description": "Current joined slot count." },
+        "status": { "type": "string", "enum": ["upcoming", "live", "completed", "cancelled"] },
+        "roomPublished": { "type": "boolean", "description": "Whether admin has published room credentials." },
+        "rules": { "type": "array", "description": "Bounded list of fair play rules." },
+        "catalogVisible": { "type": "boolean", "description": "Marks tournament visible in lobby catalog." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "title", "game", "mode", "mapName", "bannerKey", "startTimeMillis", "entryFee",
+        "prizePool", "perKillReward", "firstPrize", "secondPrize", "thirdPrize",
+        "maxSlots", "joinedSlots", "status", "roomPublished", "rules", "catalogVisible",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "RoomCredentials": {
+      "title": "RoomCredentials",
+      "description": "Protected custom room ID, password, and team code visible only to joined players and admins.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "description": "Parent tournament ID." },
+        "roomId": { "type": "string", "description": "In-game custom room ID." },
+        "roomPassword": { "type": "string", "description": "In-game custom room password." },
+        "teamCode": { "type": "string", "description": "Optional Clash Squad team code." },
+        "webhookStatus": { "type": "string", "description": "Last WhatsApp webhook dispatch status." },
+        "publishedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["tournamentId", "roomId", "roomPassword", "teamCode", "webhookStatus", "publishedAt", "updatedAt"]
+    },
+    "TournamentEntry": {
+      "title": "TournamentEntry",
+      "description": "Player registration inside a specific tournament including IGN, UID, WhatsApp, device binding, and match results.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "description": "Parent tournament ID." },
+        "userId": { "type": "string", "description": "Player UID matching document ID." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "slotNumber": { "type": "integer", "description": "Assigned slot number." },
+        "ign": { "type": "string", "description": "In-Game Name." },
+        "gameUid": { "type": "string", "description": "Game UID." },
+        "whatsappNumber": { "type": "string", "description": "WhatsApp number (PII)." },
+        "whatsappOptIn": { "type": "boolean", "description": "WhatsApp opt-in consent." },
+        "entryFeePaid": { "type": "integer", "description": "Amount paid in INR." },
+        "kills": { "type": "integer", "description": "Admin-verified match kills." },
+        "placement": { "type": "integer", "description": "Admin-verified placement rank (0 if unset)." },
+        "prizeWon": { "type": "integer", "description": "Total prize credited in INR." },
+        "androidDeviceId": { "type": "string", "description": "Optional app-scoped ANDROID_ID captured on entry." },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "tournamentId", "userId", "displayName", "slotNumber", "ign", "gameUid",
+        "whatsappNumber", "whatsappOptIn", "entryFeePaid", "kills", "placement", "prizeWon", "joinedAt"
+      ]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Player payout request from Winning Cash awaiting admin approval or rejection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Requesting player UID." },
+        "playerName": { "type": "string", "description": "Player name for admin review." },
+        "amount": { "type": "integer", "description": "Withdrawal amount in INR (min 100)." },
+        "method": { "type": "string", "enum": ["UPI", "BANK"] },
+        "upiId": { "type": "string", "description": "UPI VPA if method is UPI." },
+        "bankAccount": { "type": "string", "description": "Bank account number if method is BANK." },
+        "ifscCode": { "type": "string", "description": "Bank IFSC code if method is BANK." },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "transactionId": { "type": "string", "description": "Linked user transaction document ID." },
+        "adminNote": { "type": "string", "description": "Admin approval or rejection remark." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "playerName", "amount", "method", "upiId", "bankAccount",
+        "ifscCode", "status", "transactionId", "adminNote", "createdAt", "updatedAt"
+      ]
+    },
+    "PlayerReport": {
+      "title": "PlayerReport",
+      "description": "In-app Fair Play report flagging a suspicious player from a Waiting Room or Completed Match.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "description": "Associated tournament ID." },
+        "tournamentTitle": { "type": "string", "description": "Human-readable tournament title." },
+        "reporterUid": { "type": "string", "description": "Firebase Auth UID of the reporting player." },
+        "reporterIgn": { "type": "string", "description": "Reporter's IGN." },
+        "suspectUid": { "type": "string", "description": "Suspect's IGN or Game UID submitted by reporter." },
+        "suspectUserId": { "type": "string", "description": "Optional resolved Firebase Auth UID of suspect." },
+        "reason": { "type": "string", "enum": ["panel_headshot_hack", "config_obb_mod", "teaming", "abusive_behavior"] },
+        "description": { "type": "string", "description": "Optional incident description." },
+        "evidenceUrl": { "type": "string", "description": "Optional video proof link." },
+        "whatsappProofHandoff": { "type": "boolean", "description": "Whether player initiated WhatsApp proof handoff." },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "actioned", "dismissed"] },
+        "adminNote": { "type": "string", "description": "Admin resolution note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "tournamentId", "tournamentTitle", "reporterUid", "reporterIgn", "suspectUid",
+        "suspectUserId", "reason", "description", "evidenceUrl", "whatsappProofHandoff",
+        "status", "adminNote", "createdAt", "updatedAt"
+      ]
+    },
+    "BlacklistEntry": {
+      "title": "BlacklistEntry",
+      "description": "Admin-only Triple-Lock Permanent Ban record locking userId, androidDeviceId, whatsappNumber, and upiId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Banned account Firebase UID (if resolved)." },
+        "suspectLabel": { "type": "string", "description": "Offender IGN or display label." },
+        "androidDeviceId": { "type": "string", "description": "App-scoped ANDROID_ID locked from paid joins." },
+        "whatsappNumber": { "type": "string", "description": "Banned WhatsApp phone number (PII)." },
+        "upiId": { "type": "string", "description": "Banned UPI ID (PII)." },
+        "reason": { "type": "string", "description": "Fair Play violation reason." },
+        "reportId": { "type": "string", "description": "Linked /reports/{reportId} document ID if applicable." },
+        "bannedByUid": { "type": "string", "description": "Admin UID who executed the permanent ban." },
+        "active": { "type": "boolean", "description": "Whether this blacklist lock is active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "suspectLabel", "androidDeviceId", "whatsappNumber", "upiId",
+        "reason", "reportId", "bannedByUid", "active", "createdAt", "updatedAt"
+      ]
+    },
+    "BlacklistToken": {
+      "title": "BlacklistToken",
+      "description": "Zero-PII SHA-256 hash token enabling O(1) cross-account evasion blocking on device, WhatsApp, and UPI identifiers.",
+      "type": "object",
+      "properties": {
+        "tokenType": { "type": "string", "enum": ["device", "whatsapp", "upi"] },
+        "active": { "type": "boolean", "description": "Whether this hashed identifier is actively banned." },
+        "banId": { "type": "string", "description": "Reference to parent /blacklist/{banId}." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["tokenType", "active", "banId", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Role-based admin registry entry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Admin email." },
+        "grantedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["email", "grantedAt"]
+    },
+    "WhatsAppAdminConfig": {
+      "title": "WhatsAppAdminConfig",
+      "description": "Admin-only WhatsApp Business API webhook endpoint settings.",
+      "type": "object",
+      "properties": {
+        "webhookUrl": { "type": "string", "description": "HTTPS webhook URL for WhatsApp Business API alerts." },
+        "authHeaderToken": { "type": "string", "description": "Optional bearer token for webhook authorization." },
+        "autoTriggerEnabled": { "type": "boolean", "description": "Whether publishing room credentials fires the webhook automatically." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["webhookUrl", "authHeaderToken", "autoTriggerEnabled", "updatedAt"]
+    },
+    "PaymentAdminConfig": {
+      "title": "PaymentAdminConfig",
+      "description": "Configurable Admin receiving UPI ID and payee display name for Manual UPI deposits.",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string", "description": "Admin receiving UPI VPA (e.g. lobbyx@okaxis)." },
+        "payeeName": { "type": "string", "description": "Merchant or payee display name passed to UPI intent (default LobbyX)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["upiId", "payeeName", "updatedAt"]
+    },
+    "DepositRequest": {
+      "title": "DepositRequest",
+      "description": "Manual UPI deposit request with unique LBX-XXXX reference code awaiting admin verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Requesting player UID." },
+        "playerName": { "type": "string", "description": "Player display name or IGN." },
+        "amount": { "type": "integer", "description": "Deposit amount in INR (min 10, max 50000)." },
+        "uniqueCode": { "type": "string", "description": "Unique 8-character UPI reference code (e.g. LBX-4829)." },
+        "utrNumber": { "type": "string", "description": "Optional UTR or UPI transaction reference entered by player." },
+        "paymentSubmitted": { "type": "boolean", "description": "Whether the player tapped I Have Paid to confirm submission." },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "description": "Optional admin verification or rejection reason." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "playerName", "amount", "uniqueCode", "utrNumber",
+        "paymentSubmitted", "status", "adminNote", "createdAt", "updatedAt"
+      ]
+    },
+    "VerificationRequest": {
+      "title": "VerificationRequest",
+      "description": "Player Game UID & Level verification request reviewed manually by Admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Player Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "game": { "type": "string", "enum": ["BGMI", "FREE_FIRE"], "description": "Game associated with the submitted UID." },
+        "ign": { "type": "string", "description": "Player In-Game Name." },
+        "gameUid": { "type": "string", "description": "Player in-game numeric UID." },
+        "status": { "type": "string", "enum": ["unverified", "pending", "verified", "rejected"] },
+        "verifiedLevel": { "type": "integer", "description": "Optional in-game account level entered by Admin during review." },
+        "adminNote": { "type": "string", "description": "Optional approval or rejection reason." },
+        "submittedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when player submitted request." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest update." }
+      },
+      "required": [
+        "userId", "displayName", "game", "ign", "gameUid", "status",
+        "verifiedLevel", "adminNote", "submittedAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player profiles, ban flags, device binding, and split-balance wallets isolated to owner and admins."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "User-scoped immutable financial ledger records."
+    },
+    "/users/{userId}/joinedMatches/{tournamentId}": {
+      "schema": { "$ref": "#/entities/JoinedMatchRecord" },
+      "description": "User-scoped record of joined tournaments for My Matches and Waiting Room."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "PII-free public competitive leaderboard."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Active and historical BGMI and Free Fire tournaments."
+    },
+    "/tournaments/{tournamentId}/roomCredentials/{docId}": {
+      "schema": { "$ref": "#/entities/RoomCredentials" },
+      "description": "Room ID, password, and team code restricted to joined players and admins."
+    },
+    "/tournaments/{tournamentId}/entries/{entryUid}": {
+      "schema": { "$ref": "#/entities/TournamentEntry" },
+      "description": "Registered players per tournament (document ID = player UID to prevent duplicate joins)."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Pending and processed player withdrawal requests."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/PlayerReport" },
+      "description": "In-app Fair Play suspicious player reports submitted by authenticated participants."
+    },
+    "/blacklist/{banId}": {
+      "schema": { "$ref": "#/entities/BlacklistEntry" },
+      "description": "Admin-only Triple-Lock permanent ban registry."
+    },
+    "/blacklistTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/BlacklistToken" },
+      "description": "Zero-PII SHA-256 lock flags checked on single-doc lookup before match entry and withdrawals."
+    },
+    "/depositRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DepositRequest" },
+      "description": "Pending and admin-verified Manual UPI deposit requests with unique LBX-XXXX codes."
+    },
+    "/verificationRequests/{userId}": {
+      "schema": { "$ref": "#/entities/VerificationRequest" },
+      "description": "Admin-reviewed player Game UID & Level verification requests (one document per player)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Verified admin user registry."
+    },
+    "/adminConfig/payments": {
+      "schema": { "$ref": "#/entities/PaymentAdminConfig" },
+      "description": "Configurable Admin receiving UPI ID readable by signed-in players for UPI intents and writable only by admins."
+    },
+    "/adminConfig/{configId}": {
+      "schema": { "$ref": "#/entities/WhatsAppAdminConfig" },
+      "description": "Admin-only WhatsApp webhook configuration."
+    }
+  }
+}

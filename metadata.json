@@ -1,0 +1,6 @@
+{
+  "name": "LobbyX",
+  "description": "Competitive mobile esports tournament platform for BGMI and Free Fire with atomic wallet transactions, waiting rooms, and admin controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
